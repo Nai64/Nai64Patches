@@ -136,14 +136,14 @@ public final class TwitterSettingsActivity extends Activity {
     }
 
     private void buildCategories() {
-        Row sharing = new Row("Sharing", "Link behavior", "ic_vector_share_stroke", null);
+        Row sharing = new Row("Sharing", null, "ic_vector_share_stroke", null);
         sharing.children.add(leaf("Clear tracking params", SettingsPrefs.CLEAR_TRACKING_PARAMS));
 
-        Row launch = new Row("Launch", "Startup and navigation", "ic_vector_rocket_stroke", null);
+        Row launch = new Row("Launch", null, "ic_vector_rocket_stroke", null);
         launch.children.add(leaf("Block redirecting to X Lite"));
         launch.children.add(leaf("Disable Play Store updates"));
 
-        Row ui = new Row("Interface", "Text and labels", "ic_vector_settings_stroke", null);
+        Row ui = new Row("Appearance", null, "ic_vector_settings_stroke", null);
         ui.children.add(leaf("Bring back twitter"));
         ui.children.add(leaf("Selectable Text"));
 
