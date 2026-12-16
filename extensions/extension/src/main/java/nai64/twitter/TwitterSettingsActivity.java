@@ -150,9 +150,10 @@ public final class TwitterSettingsActivity extends Activity {
         launch.children.add(leaf("Disable Play Store updates"));
 
         Row ui = new Row("Appearance", null, "ic_vector_settings_stroke", null);
-        ui.children.add(leaf("Disable chirp font"));
-        ui.children.add(leaf("Full timestamps"));
-        ui.children.add(leaf("Hide post counters"));
+        ui.children.add(leaf("Disable chirp font", SettingsPrefs.DISABLE_CHIRP_FONT));
+        ui.children.add(leaf("Full timestamps", SettingsPrefs.FULL_TIMESTAMPS));
+        ui.children.add(leaf("Hide post counters", SettingsPrefs.HIDE_POST_COUNTERS));
+        ui.children.add(leaf("Hide Community Notes", SettingsPrefs.HIDE_COMMUNITY_NOTES));
         ui.children.add(leaf("Bring back twitter"));
         ui.children.add(leaf("Selectable Text"));
 

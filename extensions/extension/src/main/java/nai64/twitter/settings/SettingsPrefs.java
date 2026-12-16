@@ -6,6 +6,10 @@ public final class SettingsPrefs {
     private static final String PREFS = "nai64_twitter_settings";
 
     public static final String CLEAR_TRACKING_PARAMS = "clear_tracking_params";
+    public static final String DISABLE_CHIRP_FONT = "disable_chirp_font";
+    public static final String FULL_TIMESTAMPS = "full_timestamps";
+    public static final String HIDE_POST_COUNTERS = "hide_post_counters";
+    public static final String HIDE_COMMUNITY_NOTES = "hide_community_notes";
 
     private static Context appContext() {
         try {
@@ -35,5 +39,17 @@ public final class SettingsPrefs {
 
     public static String choose(String computed, String original) {
         return isEnabled(CLEAR_TRACKING_PARAMS, true) ? original : computed;
+    }
+
+    public static boolean disableChirp(boolean original) {
+        return !isEnabled(DISABLE_CHIRP_FONT, true) && original;
+    }
+
+    public static String blankIfEnabled(String original) {
+        return isEnabled(HIDE_POST_COUNTERS, true) ? "" : original;
+    }
+
+    public static Object noteOrNull(Object note) {
+        return isEnabled(HIDE_COMMUNITY_NOTES, true) ? null : note;
     }
 }

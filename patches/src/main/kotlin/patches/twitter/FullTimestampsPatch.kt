@@ -2,8 +2,10 @@ package patches.twitter
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.patch.bytecodePatch
-import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import java.util.logging.Logger
 
 private object RelativeTimeFingerprint : Fingerprint(
@@ -37,33 +39,63 @@ val fullTimestampsPatch = bytecodePatch(
 
     execute {
         val logger = Logger.getLogger(this::class.java.name)
-        val method = RelativeTimeFingerprint.method
-        val isStatic = (method.accessFlags and AccessFlags.STATIC.value) != 0
-        val resourcesRegister = if (isStatic) 0 else 1
-        val postRegister = if (isStatic) 3 else 4
+        var patched = 0
 
-        method.addInstructions(
-            0,
-            """
-                invoke-static {p$resourcesRegister, p$postRegister, p${postRegister + 1}}, Lnai64/twitter/settings/TimeFormatter;->full(Landroid/content/res/Resources;JJ)Ljava/lang/String;
-                move-result-object p$resourcesRegister
-                return-object p$resourcesRegister
-            """.trimIndent(),
-        )
-        for (fingerprint in listOf(ComposeMinutesFingerprint, ComposeDaysFingerprint)) {
-            try {
-                fingerprint.method.addInstructions(
-                    0,
+        try {
+            val method = RelativeTimeFingerprint.method
+            val returns = method.implementation!!.instructions.mapIndexedNotNull { index, instruction ->
+                if (instruction.opcode == Opcode.RETURN_OBJECT) {
+                    index to (instruction as OneRegisterInstruction).registerA
+                } else {
+                    null
+                }
+            }
+            check(returns.isNotEmpty()) { "no String return found" }
+            for ((index, register) in returns.asReversed()) {
+                method.removeInstruction(index)
+                method.addInstructions(
+                    index,
                     """
-                        invoke-static {p0, p1}, Lnai64/twitter/settings/TimeFormatter;->fullInstant(Ljava/lang/Object;Landroid/content/res/Resources;)Ljava/lang/String;
-                        move-result-object p0
-                        return-object p0
+                        invoke-static {p0, p3, p4, v$register}, Lnai64/twitter/settings/TimeFormatter;->fullOrOriginal(Landroid/content/res/Resources;JJLjava/lang/String;)Ljava/lang/String;
+                        move-result-object v$register
+                        return-object v$register
                     """.trimIndent(),
                 )
+            }
+            patched++
+        } catch (e: Exception) {
+            logger.warning("Full timestamps: legacy formatter not patched. ${e.message}")
+        }
+
+        for (fingerprint in listOf(ComposeMinutesFingerprint, ComposeDaysFingerprint)) {
+            try {
+                val method = fingerprint.method
+                val returns = method.implementation!!.instructions.mapIndexedNotNull { index, instruction ->
+                    if (instruction.opcode == Opcode.RETURN_OBJECT) {
+                        index to (instruction as OneRegisterInstruction).registerA
+                    } else {
+                        null
+                    }
+                }
+                check(returns.isNotEmpty()) { "no String return found" }
+                for ((index, register) in returns.asReversed()) {
+                    method.removeInstruction(index)
+                    method.addInstructions(
+                        index,
+                        """
+                            invoke-static {p0, p1, v$register}, Lnai64/twitter/settings/TimeFormatter;->fullInstantOrOriginal(Ljava/lang/Object;Landroid/content/res/Resources;Ljava/lang/String;)Ljava/lang/String;
+                            move-result-object v$register
+                            return-object v$register
+                        """.trimIndent(),
+                    )
+                }
+                patched++
             } catch (e: Exception) {
                 logger.warning("Full timestamps: Compose formatter not patched. ${e.message}")
             }
         }
-        logger.info("Full timestamps: relative formatters replaced")
+
+        if (patched > 0) logger.info("Full timestamps: $patched formatter(s) made conditional")
+        else logger.warning("Full timestamps: no formatter patched")
     }
 }

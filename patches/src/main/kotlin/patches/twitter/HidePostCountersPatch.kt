@@ -53,7 +53,13 @@ val hidePostCountersPatch = bytecodePatch(
             ?: error("Count formatter result instruction not found")
         val register = result.registerA
 
-        method.addInstructions(callIndex + 2, "const-string v$register, \"\"")
-        logger.info("Hide post counters: Compose count text blanked")
+        method.addInstructions(
+            callIndex + 2,
+            """
+                invoke-static {v$register}, Lnai64/twitter/settings/SettingsPrefs;->blankIfEnabled(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v$register
+            """.trimIndent(),
+        )
+        logger.info("Hide post counters: Compose count text made conditional")
     }
 }

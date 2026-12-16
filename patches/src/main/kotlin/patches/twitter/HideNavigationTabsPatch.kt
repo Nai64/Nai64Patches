@@ -22,6 +22,20 @@ private object CustomTabsFingerprint : Fingerprint(
     returnType = "Ljava/util/List;",
 )
 
+private object LiteTabFingerprint : Fingerprint(
+    definingClass = "Lcom/x/main/d3;",
+    name = "b",
+    parameters = listOf(
+        "Lcom/x/navigation/MainLandingArgs\$TabType;",
+        "Lcom/x/main/api/MainLandingComponent\$h;",
+        "Z",
+        "Lkotlin/jvm/functions/Function0;",
+        "Landroidx/compose/runtime/Composer;",
+        "I",
+    ),
+    returnType = "V",
+)
+
 @Suppress("unused")
 val hideNavigationTabsPatch = bytecodePatch(
     name = "Hide navigation tabs",
@@ -61,6 +75,22 @@ val hideNavigationTabsPatch = bytecodePatch(
             } catch (e: Exception) {
                 logger.warning("Hide navigation tabs: tab provider not patched. ${e.message}")
             }
+        }
+
+        try {
+            LiteTabFingerprint.method.addInstructions(
+                0,
+                """
+                    invoke-static {p0}, Lnai64/twitter/settings/TabPrefs;->isHiddenTab(Ljava/lang/Object;)Z
+                    move-result v0
+                    if-eqz v0, :nai_show
+                    return-void
+                    :nai_show
+                """.trimIndent(),
+            )
+            patched++
+        } catch (e: Exception) {
+            logger.warning("Hide navigation tabs: Lite tab renderer not patched. ${e.message}")
         }
 
         if (patched > 0) logger.info("Hide navigation tabs: $patched tab provider(s) hooked")

@@ -10,7 +10,23 @@ public final class TabPrefs {
     }
 
     public static boolean isHidden(String name) {
-        return SettingsPrefs.isEnabled("tab_" + name.toLowerCase(Locale.US), false);
+        return SettingsPrefs.isEnabled(keyFor(name), false);
+    }
+
+    public static boolean isHiddenTab(Object tab) {
+        return isHidden(nameOf(tab));
+    }
+
+    private static String keyFor(String name) {
+        if (name == null) return "tab_none";
+        switch (name) {
+            case "EXPLORE":
+                return "tab_guide";
+            case "DM":
+                return "tab_dms";
+            default:
+                return "tab_" + name.toLowerCase(Locale.US);
+        }
     }
 
     public static List<?> filter(List<?> tabs) {
