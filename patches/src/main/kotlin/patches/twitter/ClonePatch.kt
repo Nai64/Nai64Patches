@@ -118,7 +118,7 @@ val clonePatch = bytecodePatch(
     default = false,
 ) {
     compatibleWith(COMPAT)
-    dependsOn(cloneResourcePatch)
+    dependsOn(cloneResourcePatch, twitterSettingsExtensionPatch, twitterSettingsResourcePatch, twitterDrawerPatch)
 
     val packageName by stringOption(
         key = KEY_PACKAGE,
