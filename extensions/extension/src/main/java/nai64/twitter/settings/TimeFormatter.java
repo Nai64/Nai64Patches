@@ -21,9 +21,9 @@ public final class TimeFormatter {
         }
     }
 
-    public static String fullIfEnabled(Resources resources, long now, long millis) {
+    public static String fullIfEnabled(Resources resources, long millis) {
         if (!SettingsPrefs.isEnabled(SettingsPrefs.FULL_TIMESTAMPS, true)) return null;
-        return full(resources, now, millis);
+        return full(resources, 0L, millis);
     }
 
     public static String fullInstantIfEnabled(Object instant, Resources resources) {

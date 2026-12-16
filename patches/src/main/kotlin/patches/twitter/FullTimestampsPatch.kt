@@ -42,7 +42,7 @@ val fullTimestampsPatch = bytecodePatch(
             RelativeTimeFingerprint.method.addInstructions(
                 0,
                 """
-                    invoke-static {p0, p3, p4}, Lnai64/twitter/settings/TimeFormatter;->fullIfEnabled(Landroid/content/res/Resources;JJ)Ljava/lang/String;
+                    invoke-static {p0, p3, p4}, Lnai64/twitter/settings/TimeFormatter;->fullIfEnabled(Landroid/content/res/Resources;J)Ljava/lang/String;
                     move-result-object v0
                     if-eqz v0, :nai_original
                     return-object v0
