@@ -26,7 +26,7 @@ internal val twitterSettingsResourcePatch = resourcePatch(
             activity.setAttributeNS(NS_ANDROID, "android:name", SETTINGS_ACTIVITY)
             activity.setAttributeNS(NS_ANDROID, "android:label", "Nai's Patches")
             activity.setAttributeNS(NS_ANDROID, "android:exported", "true")
-            activity.setAttributeNS(NS_ANDROID, "android:theme", "@android:style/Theme.Material")
+            activity.setAttributeNS(NS_ANDROID, "android:theme", "@android:style/Theme.Material.NoActionBar")
             app.appendChild(activity)
         }
     }
