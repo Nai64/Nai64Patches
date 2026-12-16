@@ -20,9 +20,11 @@ private object DrawerFingerprint : Fingerprint(
 
 @Suppress("unused")
 val twitterDrawerPatch = bytecodePatch(
+    name = "Settings menu",
     default = false,
 ) {
     compatibleWith(COMPAT)
+    dependsOn(twitterSettingsExtensionPatch, twitterSettingsResourcePatch)
 
     execute {
         val method = DrawerFingerprint.method
