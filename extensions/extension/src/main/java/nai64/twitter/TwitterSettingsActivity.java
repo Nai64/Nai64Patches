@@ -15,6 +15,8 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import nai64.twitter.settings.SettingsPrefs;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -34,13 +36,15 @@ public final class TwitterSettingsActivity extends Activity {
         final String title;
         final String summary;
         final String iconName;
+        final String key;
         final List<Row> children = new ArrayList<>();
         boolean checked;
 
-        Row(String title, String summary, String iconName) {
+        Row(String title, String summary, String iconName, String key) {
             this.title = title;
             this.summary = summary;
             this.iconName = iconName;
+            this.key = key;
         }
     }
 
@@ -132,14 +136,14 @@ public final class TwitterSettingsActivity extends Activity {
     }
 
     private void buildCategories() {
-        Row sharing = new Row("Sharing", "Link behavior", "ic_vector_share_stroke");
-        sharing.children.add(leaf("Clear tracking params"));
+        Row sharing = new Row("Sharing", "Link behavior", "ic_vector_share_stroke", null);
+        sharing.children.add(leaf("Clear tracking params", SettingsPrefs.CLEAR_TRACKING_PARAMS));
 
-        Row launch = new Row("Launch", "Startup and navigation", "ic_vector_rocket_stroke");
+        Row launch = new Row("Launch", "Startup and navigation", "ic_vector_rocket_stroke", null);
         launch.children.add(leaf("Block redirecting to X Lite"));
         launch.children.add(leaf("Disable Play Store updates"));
 
-        Row ui = new Row("Interface", "Text and labels", "ic_vector_settings_stroke");
+        Row ui = new Row("Interface", "Text and labels", "ic_vector_settings_stroke", null);
         ui.children.add(leaf("Bring back twitter"));
         ui.children.add(leaf("Selectable Text"));
 
@@ -147,7 +151,11 @@ public final class TwitterSettingsActivity extends Activity {
     }
 
     private Row leaf(String title) {
-        return new Row(title, null, null);
+        return new Row(title, null, null, null);
+    }
+
+    private Row leaf(String title, String key) {
+        return new Row(title, null, null, key);
     }
 
     private void showCategories(boolean restore) {
@@ -209,19 +217,23 @@ public final class TwitterSettingsActivity extends Activity {
         }
 
         if (row.children.isEmpty()) {
-            final Switch toggle = new Switch(this);
-            toggle.setChecked(row.checked);
-            toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
-            applyTrack(toggle, row.checked);
-            toggle.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override
-                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                    row.checked = isChecked;
-                    applyTrack(toggle, isChecked);
-                }
-            });
-            line.addView(toggle, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (row.key != null) {
+                row.checked = SettingsPrefs.isEnabled(row.key, true);
+                final Switch toggle = new Switch(this);
+                toggle.setChecked(row.checked);
+                toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
+                applyTrack(toggle, row.checked);
+                toggle.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                        row.checked = isChecked;
+                        SettingsPrefs.setEnabled(row.key, isChecked);
+                        applyTrack(toggle, isChecked);
+                    }
+                });
+                line.addView(toggle, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
         } else {
             ImageView chevron = new ImageView(this);
             int res = drawable("ic_vector_chevron_right");
