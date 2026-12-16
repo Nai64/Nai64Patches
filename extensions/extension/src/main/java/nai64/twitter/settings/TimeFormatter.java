@@ -21,15 +21,14 @@ public final class TimeFormatter {
         }
     }
 
-    public static String fullOrOriginal(Resources resources, long now, long millis, String original) {
-        if (!SettingsPrefs.isEnabled(SettingsPrefs.FULL_TIMESTAMPS, true)) return original;
+    public static String fullIfEnabled(Resources resources, long now, long millis) {
+        if (!SettingsPrefs.isEnabled(SettingsPrefs.FULL_TIMESTAMPS, true)) return null;
         return full(resources, now, millis);
     }
 
-    public static String fullInstantOrOriginal(Object instant, Resources resources, String original) {
-        if (!SettingsPrefs.isEnabled(SettingsPrefs.FULL_TIMESTAMPS, true)) return original;
-        String result = fullInstant(instant, resources);
-        return result == null ? original : result;
+    public static String fullInstantIfEnabled(Object instant, Resources resources) {
+        if (!SettingsPrefs.isEnabled(SettingsPrefs.FULL_TIMESTAMPS, true)) return null;
+        return fullInstant(instant, resources);
     }
 
     public static String full(Resources resources, long now, long millis) {
