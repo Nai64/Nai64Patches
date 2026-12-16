@@ -144,6 +144,8 @@ public final class TwitterSettingsActivity extends Activity {
         launch.children.add(leaf("Disable Play Store updates"));
 
         Row ui = new Row("Appearance", null, "ic_vector_settings_stroke", null);
+        ui.children.add(leaf("Disable chirp font"));
+        ui.children.add(leaf("Full timestamps"));
         ui.children.add(leaf("Bring back twitter"));
         ui.children.add(leaf("Selectable Text"));
 
