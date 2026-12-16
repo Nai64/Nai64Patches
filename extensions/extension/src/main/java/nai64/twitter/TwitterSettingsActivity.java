@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -21,7 +22,6 @@ import java.util.List;
 public final class TwitterSettingsActivity extends Activity {
     private static final int C_TEXT = 0xFFE7E9EA;
     private static final int C_MUTED = 0xFF71767B;
-    private static final int C_DIVIDER = 0xFF2F3336;
     private static final int C_ACCENT = 0xFF1D9BF0;
 
     private int dp;
@@ -56,9 +56,7 @@ public final class TwitterSettingsActivity extends Activity {
 
         getWindow().setStatusBarColor(Color.BLACK);
 
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        RelativeLayout header = new RelativeLayout(this);
         header.setBackgroundColor(Color.BLACK);
         header.setPadding(16 * dp, 0, 16 * dp, 0);
 
@@ -74,25 +72,24 @@ public final class TwitterSettingsActivity extends Activity {
                 onBackPressed();
             }
         });
-        header.addView(back, new LinearLayout.LayoutParams(24 * dp, 24 * dp));
+        RelativeLayout.LayoutParams backParams = new RelativeLayout.LayoutParams(24 * dp, 24 * dp);
+        backParams.addRule(RelativeLayout.ALIGN_PARENT_START);
+        backParams.addRule(RelativeLayout.CENTER_VERTICAL);
+        header.addView(back, backParams);
 
         titleView = new TextView(this);
         titleView.setTextColor(C_TEXT);
         titleView.setTextSize(20);
         titleView.setTypeface(null, android.graphics.Typeface.BOLD);
         titleView.setSingleLine(true);
-        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+        RelativeLayout.LayoutParams titleParams = new RelativeLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        titleParams.leftMargin = 24 * dp;
+        titleParams.addRule(RelativeLayout.CENTER_HORIZONTAL);
+        titleParams.addRule(RelativeLayout.CENTER_VERTICAL);
         header.addView(titleView, titleParams);
 
         root.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 53 * dp));
-
-        View headerDivider = new View(this);
-        headerDivider.setBackgroundColor(C_DIVIDER);
-        root.addView(headerDivider, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 1));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Color.BLACK);
@@ -167,16 +164,12 @@ public final class TwitterSettingsActivity extends Activity {
 
     private void render(List<Row> rows) {
         content.removeAllViews();
-        for (int i = 0; i < rows.size(); i++) {
-            final Row row = rows.get(i);
-            content.addView(buildRow(row, i < rows.size() - 1));
+        for (Row row : rows) {
+            content.addView(buildRow(row));
         }
     }
 
-    private View buildRow(final Row row, boolean divider) {
-        LinearLayout wrapper = new LinearLayout(this);
-        wrapper.setOrientation(LinearLayout.VERTICAL);
-
+    private View buildRow(final Row row) {
         LinearLayout line = new LinearLayout(this);
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
@@ -249,20 +242,7 @@ public final class TwitterSettingsActivity extends Activity {
             });
         }
 
-        wrapper.addView(line, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        if (divider) {
-            View sep = new View(this);
-            sep.setBackgroundColor(C_DIVIDER);
-            LinearLayout.LayoutParams sepParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 1);
-            sepParams.leftMargin = 16 * dp;
-            sepParams.rightMargin = 16 * dp;
-            wrapper.addView(sep, sepParams);
-        }
-
-        return wrapper;
+        return line;
     }
 
     @Override
