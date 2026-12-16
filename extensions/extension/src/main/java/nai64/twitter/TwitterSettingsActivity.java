@@ -37,14 +37,20 @@ public final class TwitterSettingsActivity extends Activity {
         final String summary;
         final String iconName;
         final String key;
+        final boolean defaultValue;
         final List<Row> children = new ArrayList<>();
         boolean checked;
 
         Row(String title, String summary, String iconName, String key) {
+            this(title, summary, iconName, key, true);
+        }
+
+        Row(String title, String summary, String iconName, String key, boolean defaultValue) {
             this.title = title;
             this.summary = summary;
             this.iconName = iconName;
             this.key = key;
+            this.defaultValue = defaultValue;
         }
     }
 
@@ -146,10 +152,29 @@ public final class TwitterSettingsActivity extends Activity {
         Row ui = new Row("Appearance", null, "ic_vector_settings_stroke", null);
         ui.children.add(leaf("Disable chirp font"));
         ui.children.add(leaf("Full timestamps"));
+        ui.children.add(leaf("Hide post counters"));
         ui.children.add(leaf("Bring back twitter"));
         ui.children.add(leaf("Selectable Text"));
 
-        categories.addAll(Arrays.asList(sharing, launch, ui));
+        Row tabs = new Row("Navigation tabs", null, "ic_vector_settings_stroke", null);
+        tabs.children.add(hideable("Home", "HOME"));
+        tabs.children.add(hideable("Explore", "GUIDE"));
+        tabs.children.add(hideable("Grok", "GROK"));
+        tabs.children.add(hideable("Spaces", "SPACES"));
+        tabs.children.add(hideable("Communities", "COMMUNITIES"));
+        tabs.children.add(hideable("Conferences", "CONFERENCES"));
+        tabs.children.add(hideable("Notifications", "NOTIFICATIONS"));
+        tabs.children.add(hideable("Connect", "CONNECT"));
+        tabs.children.add(hideable("Community Notes", "COMMUNITY_NOTES"));
+        tabs.children.add(hideable("Bookmarks", "BOOKMARKS"));
+        tabs.children.add(hideable("Chat", "X_CHAT"));
+        tabs.children.add(hideable("Messages", "DMS"));
+
+        categories.addAll(Arrays.asList(sharing, launch, ui, tabs));
+    }
+
+    private Row hideable(String title, String name) {
+        return new Row(title, null, null, "tab_" + name.toLowerCase(), false);
     }
 
     private Row leaf(String title) {
