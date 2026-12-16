@@ -10,6 +10,8 @@ public final class SettingsPrefs {
     public static final String FULL_TIMESTAMPS = "full_timestamps";
     public static final String HIDE_POST_COUNTERS = "hide_post_counters";
     public static final String HIDE_COMMUNITY_NOTES = "hide_community_notes";
+    public static final String HIDE_TRENDS_MODULE = "hide_trends_module";
+    public static final String HIDE_WHO_TO_FOLLOW = "hide_who_to_follow";
 
     private static Context appContext() {
         try {

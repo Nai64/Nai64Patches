@@ -154,6 +154,8 @@ public final class TwitterSettingsActivity extends Activity {
         ui.children.add(leaf("Full timestamps", SettingsPrefs.FULL_TIMESTAMPS));
         ui.children.add(leaf("Hide post counters", SettingsPrefs.HIDE_POST_COUNTERS));
         ui.children.add(leaf("Hide Community Notes", SettingsPrefs.HIDE_COMMUNITY_NOTES));
+        ui.children.add(leaf("Hide trends module", SettingsPrefs.HIDE_TRENDS_MODULE));
+        ui.children.add(leaf("Hide who to follow", SettingsPrefs.HIDE_WHO_TO_FOLLOW));
         ui.children.add(leaf("Bring back twitter"));
         ui.children.add(leaf("Selectable Text"));
 
