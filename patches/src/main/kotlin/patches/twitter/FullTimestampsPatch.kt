@@ -13,6 +13,20 @@ private object RelativeTimeFingerprint : Fingerprint(
     returnType = "Ljava/lang/String;",
 )
 
+private object ComposeMinutesFingerprint : Fingerprint(
+    definingClass = "Lcom/x/android/utils/y1;",
+    name = "i",
+    parameters = listOf("Lkotlin/time/Instant;", "Landroid/content/res/Resources;", "Lcom/x/clock/c;"),
+    returnType = "Ljava/lang/String;",
+)
+
+private object ComposeDaysFingerprint : Fingerprint(
+    definingClass = "Lcom/x/android/utils/y1;",
+    name = "k",
+    parameters = listOf("Lkotlin/time/Instant;", "Landroid/content/res/Resources;", "Lcom/x/clock/c;"),
+    returnType = "Ljava/lang/String;",
+)
+
 @Suppress("unused")
 val fullTimestampsPatch = bytecodePatch(
     name = "Full timestamps",
@@ -36,6 +50,20 @@ val fullTimestampsPatch = bytecodePatch(
                 return-object p$resourcesRegister
             """.trimIndent(),
         )
-        logger.info("Full timestamps: relative formatter replaced")
+        for (fingerprint in listOf(ComposeMinutesFingerprint, ComposeDaysFingerprint)) {
+            try {
+                fingerprint.method.addInstructions(
+                    0,
+                    """
+                        invoke-static {p0, p1}, Lnai64/twitter/settings/TimeFormatter;->fullInstant(Ljava/lang/Object;Landroid/content/res/Resources;)Ljava/lang/String;
+                        move-result-object p0
+                        return-object p0
+                    """.trimIndent(),
+                )
+            } catch (e: Exception) {
+                logger.warning("Full timestamps: Compose formatter not patched. ${e.message}")
+            }
+        }
+        logger.info("Full timestamps: relative formatters replaced")
     }
 }

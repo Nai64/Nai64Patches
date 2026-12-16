@@ -12,6 +12,15 @@ public final class TimeFormatter {
     private TimeFormatter() {
     }
 
+    public static String fullInstant(Object instant, Resources resources) {
+        try {
+            long millis = (Long) instant.getClass().getMethod("f").invoke(instant);
+            return full(resources, 0L, millis);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     public static String full(Resources resources, long now, long millis) {
         String pattern;
         try {
